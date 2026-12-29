@@ -1,0 +1,43 @@
+# /etc/config/wireless 参考片段（5G 客户端连 BUAA-WiFi，2.4G AP 优化智能家居兼容性）
+# 注意：path 请保留路由器原本生成的值，不要直接覆盖！
+
+config wifi-device 'radio0'
+	option type 'mac80211'
+	option band '2g'
+	# 建议先扫描宿舍周边 1/6/11 信道，选择干扰最少的信道
+	option channel '11'
+	option htmode 'HT20'
+	option country 'CN'
+	option disabled '0'
+	# 允许 802.11b 低速率握手，提升 ESP/米家等智能家居重连稳定性
+	option legacy_rates '1'
+	# 关闭 MT7615 2.4G 单流 TX-STBC（部分 1x1 IoT 芯片存在高丢包兼容问题）
+	option tx_stbc '0'
+	option rx_stbc '0'
+	option ldpc '1'
+	# 若使用斐讯 K2P 等带高增益外置独立功放的机型且设备就在路由器旁边，
+	# 可适当调低基带功率（如 0~4 dBm）防止近场射频过载；普通机型留空即可
+	# option txpower '0'
+
+config wifi-iface 'default_radio0'
+	option device 'radio0'
+	option network 'lan'
+	option mode 'ap'
+	option ssid 'MyOpenWrt'
+	option encryption 'psk2'
+	option key 'CHANGE_ME_WIFI_PASSWORD'
+	option ieee80211w '0'
+	# 智能家居防掉线三件套：关闭 U-APSD 省电推送、弱 ACK 踢人、组播转单播
+	option uapsd '0'
+	option disassoc_low_ack '0'
+	option multicast_to_unicast '0'
+	option multicast_to_unicast_all '0'
+	option wpa_group_rekey '86400'
+
+config wifi-iface 'wwan'
+	option device 'radio1'
+	option network 'wwan'
+	option mode 'sta'
+	option ssid 'BUAA-WiFi'
+	option encryption 'none'
+	option disabled '0'

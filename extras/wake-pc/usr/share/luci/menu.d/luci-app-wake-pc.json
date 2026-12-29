@@ -1,0 +1,16 @@
+{
+	"admin/services/wake-pc": {
+		"title": "远程唤醒（wake-pc）",
+		"order": 90,
+		"action": {
+			"type": "view",
+			"path": "wake-pc"
+		},
+		"depends": {
+			"acl": [ "luci-app-wake-pc" ],
+			"fs": {
+				"/root/wake-pc.sh": "executable"
+			}
+		}
+	}
+}

@@ -1,0 +1,12 @@
+#!/bin/sh
+
+[ "$ACTION" = "ifup" ] && [ "$INTERFACE" = "wwan" ] || exit 0
+[ -x /usr/sbin/buaa-login ] || exit 0
+[ -f /etc/config/buaa-login ] || exit 0
+
+(
+	sleep 2
+	/usr/sbin/buaa-login 2>&1 | logger -t buaa-login
+) &
+
+exit 0

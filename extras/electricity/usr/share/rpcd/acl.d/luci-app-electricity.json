@@ -1,0 +1,23 @@
+{
+	"luci-app-electricity": {
+		"description": "Grant access to electricity query records and log cleanup",
+		"read": {
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"file": {
+				"/usr/libexec/electricity-api": [ "exec" ],
+				"/usr/libexec/electricity-api *": [ "exec" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"file": {
+				"/usr/libexec/electricity-api": [ "exec" ],
+				"/usr/libexec/electricity-api *": [ "exec" ]
+			}
+		}
+	}
+}

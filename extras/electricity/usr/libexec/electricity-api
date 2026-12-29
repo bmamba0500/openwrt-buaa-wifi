@@ -1,0 +1,12 @@
+#!/bin/sh
+
+LOCK="/tmp/electricity.lock"
+
+if [ "$1" = "query" ]; then
+    /root/electricity/scripts/electricity.sh --no-push --fast >/dev/null 2>&1
+    set -- status
+fi
+
+exec 9>"$LOCK"
+flock -x 9
+exec /usr/bin/ucode /usr/share/electricity/api.uc "$@"

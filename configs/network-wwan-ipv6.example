@@ -1,0 +1,24 @@
+# /etc/config/network 关键片段（5G 无线 STA 上联 BUAA-WiFi + 免费校园网 IPv6）
+
+config globals 'globals'
+	# 请保留路由器自动生成的 ula_prefix，不要硬编码覆盖
+	option ula_prefix 'fdxx:xxxx:xxxx::/48'
+	option packet_steering '1'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option netmask '255.255.255.0'
+	option ip6assign '60'
+
+config interface 'wwan'
+	option proto 'dhcp'
+
+# 校园网 IPv6 接口（复用 wwan 的 5G 无线物理接口）
+config interface 'wwan6'
+	option device '@wwan'
+	option proto 'dhcpv6'
+	option reqaddress 'try'
+	option reqprefix 'auto'
+	option sourcefilter '0'

@@ -1,0 +1,29 @@
+#!/bin/sh
+
+UC_SCRIPT="/usr/share/buaa-login/buaa-login.uc"
+LOCK_FILE="/var/run/buaa-login.lock"
+
+for arg in "$@"; do
+    if [ "$arg" = "--selftest" ]; then
+        exec /usr/bin/ucode "$UC_SCRIPT" "$@"
+    fi
+done
+
+exec 9>"$LOCK_FILE"
+for arg in "$@"; do
+    if [ "$arg" = "--verbose" ] || [ "$arg" = "-v" ]; then
+        WAIT=0
+        while ! flock -n 9; do
+            WAIT=$((WAIT + 1))
+            if [ "$WAIT" -ge 15 ]; then
+                echo "[busy] 另一个校园网登录检测进程正在运行，请稍后重试"
+                exit 1
+            fi
+            sleep 1
+        done
+        exec /usr/bin/ucode "$UC_SCRIPT" "$@"
+    fi
+done
+
+flock -n 9 || exit 0
+exec /usr/bin/ucode "$UC_SCRIPT" "$@"

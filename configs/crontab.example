@@ -1,0 +1,11 @@
+# /etc/crontabs/root 示例（配置后执行 /etc/init.d/cron restart）
+# 建议同时将 /etc/config/system 中 cronloglevel 设为 9，避免每分钟日志刷屏
+
+# 1. 每分钟检测 BUAA-WiFi 登录状态（带 flock 防重入锁，掉线自动重连）
+* * * * * /usr/sbin/buaa-login 2>&1 | logger -t buaa-login
+
+# 2. [可选] 每日定时查询宿舍电量并推送 Server酱（注意 OpenWrt 默认 UTC 时区，0 2 对应北京时间 10:00）
+# 0 2 * * * /root/electricity/scripts/electricity.sh >> /root/electricity/logs/run.log 2>&1
+
+# 3. [可选] Tailscale 内存版看门狗（路由器开机满 10 分钟后开始检测，异常自动拉起）
+# * * * * * /root/tailscale_watchdog.sh

@@ -1,0 +1,23 @@
+# /etc/config/firewall 关键片段（软件流量卸载 + IPv4/IPv6 NAT66 伪装）
+
+config defaults
+	option syn_flood '1'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	# 无线中继场景建议仅开启软件流量卸载（兼容后续 Tailscale tun 模式）
+	option flow_offloading '1'
+
+config zone
+	option name 'wan'
+	list network 'wan'
+	list network 'wan6'
+	list network 'wwan'
+	list network 'wwan6'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option masq '1'
+	# 开启 IPv6 NAT66 伪装，绕过校园网无线 AP 的二层中继限制
+	option masq6 '1'
+	option mtu_fix '1'

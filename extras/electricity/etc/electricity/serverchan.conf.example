@@ -1,0 +1,3 @@
+# 复制到路由器 /etc/electricity/serverchan.conf 并执行 chmod 600
+# 前往 https://sct.ftqq.com 获取你的 SendKey
+SENDKEY="YOUR_SERVERCHAN_SENDKEY"

@@ -1,0 +1,22 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+STOP=10
+
+start() {
+    /etc/tailscale-ram/start.sh >/dev/null 2>&1 &
+}
+
+stop() {
+    if [ -f /tmp/ts/tailscaled.pid ]; then
+        kill "$(cat /tmp/ts/tailscaled.pid)" 2>/dev/null
+        rm -f /tmp/ts/tailscaled.pid
+    fi
+    killall tailscaled 2>/dev/null
+}
+
+restart() {
+    stop
+    sleep 2
+    start
+}

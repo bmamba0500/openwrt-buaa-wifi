@@ -1,0 +1,41 @@
+# /etc/config/dhcp 关键片段（dnsmasq 隔离外网监听 + odhcpd NAT66 局域网 IPv6 下发）
+
+config dnsmasq
+	option domainneeded '1'
+	option boguspriv '1'
+	option localise_queries '1'
+	option rebind_protection '1'
+	option rebind_localhost '1'
+	option local '/lan/'
+	option domain 'lan'
+	option expandhosts '1'
+	option authoritative '1'
+	option leasefile '/tmp/dhcp.leases'
+	option resolvfile '/tmp/resolv.conf.d/resolv.conf.auto'
+	option localservice '1'
+	# 允许北航校园网域名解析到内网认证网关 IP（如 10.200.21.4）
+	list rebind_domain 'buaa.edu.cn'
+	# 禁止 dnsmasq 绑定校园网 wwan 口的 53 端口
+	list notinterface 'wwan'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option start '100'
+	option limit '150'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'server'
+	option ra 'server'
+	# 配合防火墙 masq6 (NAT66)，向内网设备通告默认 IPv6 路由
+	option ra_default '1'
+	option ra_slaac '1'
+	list ra_flags 'managed-config'
+	list ra_flags 'other-config'
+
+config dhcp 'wwan'
+	option interface 'wwan'
+	option ignore '1'
+
+config dhcp 'wwan6'
+	option interface 'wwan6'
+	option ignore '1'

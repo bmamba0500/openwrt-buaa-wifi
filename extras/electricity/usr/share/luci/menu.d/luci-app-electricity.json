@@ -1,0 +1,16 @@
+{
+	"admin/services/electricity": {
+		"title": "电量查询",
+		"order": 70,
+		"action": {
+			"type": "view",
+			"path": "electricity"
+		},
+		"depends": {
+			"acl": [ "luci-app-electricity" ],
+			"fs": {
+				"/usr/libexec/electricity-api": "executable"
+			}
+		}
+	}
+}

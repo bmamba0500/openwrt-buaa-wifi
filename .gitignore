@@ -1,0 +1,18 @@
+# 敏感配置与状态文件（严禁提交）
+*.conf
+!*.conf.example
+buaa-login
+!buaa-login/
+!buaa-login/usr/sbin/buaa-login
+serverchan.conf
+tailscaled.state
+*.bak
+*.before-*
+*.log
+*.csv
+latest.txt
+*.key
+*.crt
+authorized_keys
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+# 复制到路由器 /etc/config/buaa-login 并设置 chmod 600
+# 也可以直接在 LuCI「服务 -> BUAA-WiFi 自动登录」页面中填写
+
+config login 'main'
+	option username 'YOUR_STUDENT_ID'
+	option password 'YOUR_BUAA_PASSWORD'
+	option interface 'wwan'
+	option acid '76'

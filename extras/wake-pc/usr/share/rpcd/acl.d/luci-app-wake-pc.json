@@ -1,0 +1,23 @@
+{
+	"luci-app-wake-pc": {
+		"description": "Grant access to run the wake-pc Wake-on-LAN script",
+		"read": {
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"file": {
+				"/root/wake-pc.sh": [ "exec" ],
+				"/root/wake-pc.sh *": [ "exec" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"file": {
+				"/root/wake-pc.sh": [ "exec" ],
+				"/root/wake-pc.sh *": [ "exec" ]
+			}
+		}
+	}
+}

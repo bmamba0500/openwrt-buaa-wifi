@@ -1,0 +1,27 @@
+{
+	"luci-app-buaa-login": {
+		"description": "Grant access to BUAA WiFi auto login settings",
+		"read": {
+			"cgi-io": [ "exec" ],
+			"file": {
+				"/usr/sbin/buaa-login": [ "exec" ],
+				"/usr/sbin/buaa-login *": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"uci": [ "buaa-login" ]
+		},
+		"write": {
+			"cgi-io": [ "exec" ],
+			"file": {
+				"/usr/sbin/buaa-login": [ "exec" ],
+				"/usr/sbin/buaa-login *": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"uci": [ "buaa-login" ]
+		}
+	}
+}

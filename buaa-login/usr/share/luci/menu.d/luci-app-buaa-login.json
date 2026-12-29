@@ -1,0 +1,14 @@
+{
+	"admin/services/buaa-login": {
+		"title": "BUAA-WiFi 自动登录",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "buaa-login"
+		},
+		"depends": {
+			"acl": [ "luci-app-buaa-login" ],
+			"uci": { "buaa-login": true }
+		}
+	}
+}
