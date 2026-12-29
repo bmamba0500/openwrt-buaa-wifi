@@ -60,16 +60,62 @@ openwrt-buaa-wifi/
 ## 🚀 快速开始
 
 ### 前置条件
-- 已刷入 **OpenWrt 24.10**（或其他带 `ucode` 与 `fw4` 的版本）；
-- 已配置 **5G Wi-Fi 客户端模式（STA）** 连接 `BUAA-WiFi` 并将网络命名为 `wwan`（加入防火墙 `wan` 区域）；
-- 安装唯一额外依赖包（首次可在手机热点或手动网页登录校园网后执行）：
+- 已刷入 **OpenWrt 24.10**（或其他带 `ucode` 与 `fw4` 的版本），实测参考机型为斐讯 K2P（MT7621 / `radio0` 为 2.4G、`radio1` 为 5G）。
 
+---
+
+### 第一步：配置 5G Wi-Fi 客户端（STA）连接 `BUAA-WiFi`
+
+让路由器用 **5G 射频（`radio1`）作为客户端（STA）** 连接校园网 `BUAA-WiFi`，将接口命名为 `wwan` 并划入防火墙 `wan` 区域（2.4G 射频 `radio0` 留给宿舍内设备连接）。以下提供 **LuCI 网页操作** 和 **SSH 命令行** 两种方式，任选其一即可：
+
+#### 方式 A：LuCI 网页界面配置（推荐新手）
+1. 打开路由器后台 **网络 $\rightarrow$ 无线**；
+2. 找到 5G 射频（`radio1`），先将默认的 5G AP 热点点击 **禁用**（避免与 STA 同频抢占空口）；
+3. 点击 `radio1` 旁的 **扫描（Scan）**，在列表中找到 **`BUAA-WiFi`** 并点击 **加入网络（Join Network）**；
+4. 新网络名称填 **`wwan`**，加密方式保持开放（无密码），分配防火墙区域选择 **`wan`**，点击提交并 **保存并应用**。
+
+#### 方式 B：SSH 一键 UCI 命令配置
 ```sh
-opkg update
-opkg install ucode-mod-digest
+# 1. 启用 5G 射频并禁用默认 5G AP，创建连向 BUAA-WiFi 的 STA 客户端
+uci set wireless.radio1.disabled='0'
+uci -q set wireless.default_radio1.disabled='1' || true
+uci set wireless.wwan='wifi-iface'
+uci set wireless.wwan.device='radio1'
+uci set wireless.wwan.network='wwan'
+uci set wireless.wwan.mode='sta'
+uci set wireless.wwan.ssid='BUAA-WiFi'
+uci set wireless.wwan.encryption='none'
+uci set wireless.wwan.disabled='0'
+uci commit wireless
+
+# 2. 创建 wwan 逻辑接口（DHCP 获取校园网 10.x.x.x 地址）
+uci set network.wwan='interface'
+uci set network.wwan.proto='dhcp'
+uci commit network
+
+# 3. 将 wwan 加入防火墙 wan 区域（开启 NAT 转发与入站拦截）
+WAN_ZONE="$(uci show firewall | awk -F'[.=]' '/\.name=\x27wan\x27$/ {print $2; exit}')"
+uci -q del_list "firewall.${WAN_ZONE}.network=wwan" || true
+uci add_list "firewall.${WAN_ZONE}.network=wwan"
+uci commit firewall
+
+# 4. 重载生效
+/etc/init.d/network reload
+/etc/init.d/firewall reload
+wifi reload radio1
 ```
 
-### 第一步：部署 BUAA-WiFi 自动登录
+配置完成后，执行 `ubus call network.interface.wwan status` 看到路由器已经获取到 `10.x.x.x` 内网 IP 即表示无线桥接成功。
+
+> **安装唯一依赖包**：此时可先用连上路由器的电脑/手机打开 `https://gw.buaa.edu.cn` 手动登录一次校园网（或用手机热点临时联网），然后 SSH 执行：
+> ```sh
+> opkg update
+> opkg install ucode-mod-digest
+> ```
+
+---
+
+### 第二步：部署 BUAA-WiFi 自动登录
 
 将本仓库上传到路由器 `/tmp/openwrt-buaa-wifi` 后，SSH 登录路由器执行：
 
@@ -86,7 +132,7 @@ sh /tmp/openwrt-buaa-wifi/scripts/install-buaa-login.sh
 
 ---
 
-### 第二步：开启校园网免费 IPv6（NAT66 模式）
+### 第三步：开启校园网免费 IPv6（NAT66 模式）
 
 北航无线 `BUAA-WiFi` 原生下发 `2001:da8:203:...` 公网 IPv6 且免认证直通。由于无线中继模式（Relay）会被校园网 AP 拦截 NDP 回包，推荐直接使用 **NAT66**（只需 3 组命令，全屋设备通用）：
 
@@ -135,7 +181,7 @@ ifup wwan6
 
 ---
 
-### 第三步：2.4G Wi-Fi 与智能家居防掉线调优（可选）
+### 第四步：2.4G Wi-Fi 与智能家居防掉线调优（可选）
 
 如果宿舍里有米家/Yeelight 台灯等 2.4G 单天线智能家居设备，频繁出现“重置后能用 1 小时，随后掉线再也连不上”的问题，可参考 `configs/wireless-iot-2g.example`：
 
@@ -171,6 +217,23 @@ ifup wwan6
 - 本仓库所有配置模板均已彻底脱敏，**请勿将你填好学号、密码、Server酱 SendKey、Tailscale state 文件的实际配置提交到公开仓库**；
 - 强烈建议修改路由器默认管理密码，并开启 SSH 公钥登录；
 - 请勿开启防火墙 `wan` 区域的入站放行（保持默认 `input='REJECT'`），防止校园网内网其他设备访问路由器管理后台。
+
+## 🙏 参考与致谢（References & Credits）
+
+本项目的北航校园网深澜（Srun `srun_bx1`）认证协议实现与 OpenWrt 校园网配置思路参考了以下优秀的北航开源社区项目，特此致谢：
+
+| 仓库 | 语言 | 简介 |
+| :--- | :--- | :--- |
+| [buaahub/awesome-buaa](https://github.com/buaahub/awesome-buaa) | - | 北航实用工具与脚本导航合集 |
+| [SincereXIA/buaa-login](https://github.com/SincereXIA/buaa-login) | Shell | 北航 `BUAA-WiFi` OpenWrt 登录脚本参考 |
+| [BUAASubnet/srun](https://github.com/BUAASubnet/srun) | Rust | 超轻量多平台深澜认证登录工具（支持多拨、自动探测 IP、指定网卡） |
+| [Dr-Bluemond/srun](https://github.com/Dr-Bluemond/srun) | Go | 北京航空航天大学校园网跨平台命令行登录工具 |
+| [soyons/BUAALogin](https://github.com/soyons/BUAALogin) | Python | 北航校园网自动登录脚本与加密算法参考 |
+| [panda361/BUAA_Network_Login](https://github.com/panda361/BUAA_Network_Login) | Python | 北航校园网深澜自动登录参考实现 |
+
+本项目在此基础上结合 **OpenWrt 24.10 原生 `ucode`** 重写了零 Python 依赖的自动认证与冷启动校时脚本，并整合了 **LuCI 可视化管理页、无线 STA + NAT66 免费 IPv6、软件流量卸载、2.4G 智能家居调优及宿舍常用工具集**。
+
+---
 
 ## 📄 License
 
